@@ -334,6 +334,9 @@ void main(
   float _1164 = exp2(log2(max(0.0f, _x1)) * InverseGamma.y);
   float _1165 = exp2(log2(max(0.0f, _y1)) * InverseGamma.y);
   float _1166 = exp2(log2(max(0.0f, _z1)) * InverseGamma.y);
+#ifdef CRONOS_PATCH_20261026
+  ApplyGameDisplayGrade(_1164, _1165, _1166);
+#endif
 
   if (WorkingColorSpace_320 == 0) {
     float _1173 = mad((WorkingColorSpace_128[0].z), _1166, mad((WorkingColorSpace_128[0].y), _1165, ((WorkingColorSpace_128[0].x) * _1164)));

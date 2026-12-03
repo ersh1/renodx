@@ -430,7 +430,24 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
       if (!reshade::register_addon(h_module)) return FALSE;
 
       renodx::mods::shader::on_create_pipeline_layout = [](auto, auto params) {
-        return (params.size() < 20);
+        using Type = reshade::api::pipeline_layout_param_type;
+        if (params.size() >= 20) return false;
+
+        // Earlier ReShade versions report D3D12 root descriptors and tables as plain parameters.
+        for (const auto& param : params) {
+          if (param.type == Type::descriptor_table || param.type == Type::push_descriptors) return true;
+        }
+
+        // Build 24470557 uses zero or one descriptor table for a four-parameter LUT layout,
+        // and two tables for the five-parameter compositor. The remaining entries are root descriptors.
+        if (params.size() != 4 && params.size() != 5) return false;
+        size_t tables = 0;
+        while (tables < params.size() && params[tables].type == Type::descriptor_table_with_static_samplers) ++tables;
+        if (params.size() == 4 ? tables > 1 : tables != 2) return false;
+        for (size_t i = tables; i < params.size(); ++i) {
+          if (params[i].type != Type::push_descriptors_with_static_samplers) return false;
+        }
+        return true;
       };
 
       if (!initialized) {
