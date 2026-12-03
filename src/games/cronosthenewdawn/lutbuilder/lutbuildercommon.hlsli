@@ -1,5 +1,9 @@
 #include "../shared.h"
+#ifdef CRONOS_PATCH_20261026
+#include "./CBuffers/CBuffers_LUTbuilder_20261026.hlsli"
+#else
 #include "./CBuffers/CBuffers_LUTbuilder.hlsli"
+#endif
 #include "./colorcorrection.hlsli"
 
 // From Pumbo

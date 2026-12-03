@@ -327,6 +327,9 @@ void main(
   float _989 = exp2(log2(max(0.0f, _963)) * InverseGamma.y);
   float _990 = exp2(log2(max(0.0f, _964)) * InverseGamma.y);
   float _991 = exp2(log2(max(0.0f, _965)) * InverseGamma.y);
+#ifdef CRONOS_PATCH_20261026
+  ApplyGameDisplayGrade(_989, _990, _991);
+#endif
   [branch]
   if (OutputDevice == 0) {
     do {

@@ -238,7 +238,11 @@ static bool OnCreatePipelineLayout(
       }
 #if RESHADE_API_VERSION >= 13
     } else if (is_dx && param.type == reshade::api::pipeline_layout_param_type::push_descriptors_with_static_samplers) {
-      if (pdss_index == -1) pdss_index = param_index;
+      // ReShade 6.8 also reports ordinary root descriptors using this parameter type.
+      if (pdss_index == -1 && param.descriptor_table_with_static_samplers.count != 0
+          && param.descriptor_table_with_static_samplers.ranges[0].static_samplers != nullptr) {
+        pdss_index = param_index;
+      }
       for (uint32_t range_index = 0; range_index < param.descriptor_table_with_static_samplers.count; ++range_index) {
         auto range = param.descriptor_table_with_static_samplers.ranges[range_index];
         if (range.static_samplers != nullptr) {
@@ -398,7 +402,11 @@ static void OnInitPipelineLayout(
       }
 #if RESHADE_API_VERSION >= 13
     } else if (param.type == reshade::api::pipeline_layout_param_type::push_descriptors_with_static_samplers) {
-      if (pdss_index == -1) pdss_index = param_index;
+      // ReShade 6.8 also reports ordinary root descriptors using this parameter type.
+      if (pdss_index == -1 && param.descriptor_table_with_static_samplers.count != 0
+          && param.descriptor_table_with_static_samplers.ranges[0].static_samplers != nullptr) {
+        pdss_index = param_index;
+      }
       for (uint32_t range_index = 0; range_index < param.descriptor_table_with_static_samplers.count; ++range_index) {
         auto range = param.descriptor_table_with_static_samplers.ranges[range_index];
         if (range.static_samplers != nullptr) {
